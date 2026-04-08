@@ -6,7 +6,7 @@ This guide covers how to configure the 4 MCP (Model Context Protocol) servers us
 
 | Service       | Type                     | Auth Required                  | Cost              |
 |---------------|--------------------------|--------------------------------|--------------------|
-| Fyers         | SSE (hosted)             | `FIA_TOKEN` env var            | Per Fyers plan     |
+| Fyers         | HTTP (hosted via `npx`)  | OAuth login in browser         | Per Fyers plan     |
 | Zerodha Kite  | HTTP (hosted via `npx`)  | OAuth login in Cursor          | Free               |
 | TradingView   | Streamable HTTP          | API token from tradingviewapi.com | Check their plan |
 | OpenAlgo      | HTTP (local via `npx`)   | None (local server)            | Free               |
@@ -28,12 +28,11 @@ The MCP config file is located at `.cursor/mcp.json` in this project. You can al
 
 ### 1. Fyers
 
-Set `FIA_TOKEN` as an environment variable on your system:
+No API keys required — Fyers MCP uses browser-based OAuth, same as Kite.
 
-- **Windows**: Win+S → "Environment Variables" → Add `FIA_TOKEN` with your Fyers token
-- **macOS/Linux**: Add `export FIA_TOKEN="your_token_here"` to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.)
-
-Alternatively, replace `${FIA_TOKEN}` in `mcp.json` with your actual token string.
+1. Restart Cursor/Claude Code after adding the config
+2. When Fyers MCP starts, a browser window opens for Fyers login
+3. Authorize your Fyers account and the connection is established
 
 ### 2. Zerodha Kite
 
