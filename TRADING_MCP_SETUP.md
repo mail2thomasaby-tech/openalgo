@@ -49,10 +49,14 @@ Example prompts: "Show my holdings", "Get today's P&L", "Place a GTT order"
 
 TradingView MCP provides 11 tools: real-time quotes, historical prices, technical analysis indicators, financial news, economic calendar, and market leaderboards.
 
-1. Go to [tradingviewapi.com/mcp](https://tradingviewapi.com/mcp)
-2. Sign up / log in and generate an API token
-3. Replace `YOUR_TRADINGVIEW_TOKEN_HERE` in `.cursor/mcp.json` with your token
-4. Restart Cursor
+**Token expires every 30 minutes** — you need to regenerate it before each session.
+
+To generate a token, run this in PowerShell:
+```powershell
+Invoke-RestMethod -Method POST -Uri "https://tradingview-data1.p.rapidapi.com/api/mcp/generate" -Headers @{"Content-Type"="application/json"; "x-rapidapi-host"="tradingview-data1.p.rapidapi.com"; "x-rapidapi-key"="YOUR_RAPIDAPI_KEY"} -Body "{}"
+```
+
+Then replace the `Bearer ...` token in both `.cursor/mcp.json` and `.mcp.json` with the new token and restart Cursor/Claude Code.
 
 Example prompts: "Get real-time quote for NIFTY", "Show technical analysis for RELIANCE", "Get latest news for Indian markets"
 

@@ -12,7 +12,7 @@
       "type": "streamable-http",
       "url": "https://mcp.tradingviewapi.com/mcp",
       "headers": {
-        "Authorization": "Bearer YOUR_TRADINGVIEW_TOKEN_HERE",
+        "Authorization": "Bearer PASTE_YOUR_TRADINGVIEW_TOKEN_HERE",
         "Accept": "application/json, text/event-stream"
       }
     },
