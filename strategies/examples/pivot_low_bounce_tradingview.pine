@@ -1,0 +1,55 @@
+//@version=6
+indicator("Pivot Low Bounce — OpenAlgo Webhook", overlay=true)
+
+// ── Inputs ──────────────────────────────────────────────────
+pivotLen    = input.int(5,    "Pivot Lookback Bars")
+rsiLen      = input.int(14,   "RSI Period")
+rsiOversold = input.int(40,   "RSI Bounce Threshold")
+bounceZone  = input.float(1.5,"Bounce Zone %", step=0.1)
+slBuffer    = input.float(0.3,"SL Buffer Below Pivot %", step=0.1)
+rrRatio     = input.float(1.5,"Risk:Reward Ratio", step=0.1)
+emaLen      = input.int(50,   "EMA Period (trend filter)")
+
+// ── Calculations ────────────────────────────────────────────
+pivotLow = ta.pivotlow(low, pivotLen, pivotLen)
+ema50    = ta.ema(close, emaLen)
+rsi      = ta.rsi(close, rsiLen)
+
+// Track the most recent pivot low
+var float lastPivot = na
+if not na(pivotLow)
+    lastPivot := pivotLow
+
+// ── Conditions ──────────────────────────────────────────────
+distancePct   = not na(lastPivot) ? ((close - lastPivot) / lastPivot) * 100 : na
+nearPivot     = not na(distancePct) and distancePct >= 0 and distancePct <= bounceZone
+rsiBounce     = rsi[1] < rsiOversold and rsi > rsiOversold
+belowEmaCap   = close < ema50 * 1.05
+
+buySignal = nearPivot and rsiBounce and belowEmaCap
+
+// ── Stop Loss & Target ──────────────────────────────────────
+sl     = not na(lastPivot) ? lastPivot * (1 - slBuffer / 100) : na
+risk   = close - sl
+target = not na(risk) and risk > 0 ? close + risk * rrRatio : na
+
+// ── Plots ───────────────────────────────────────────────────
+plot(ema50, "EMA 50", color=color.orange, linewidth=2)
+plot(lastPivot, "Last Pivot Low", color=color.blue, style=plot.style_stepline, linewidth=1)
+
+plotshape(buySignal, "Buy Signal", shape.triangleup, location.belowbar, color.green, size=size.normal)
+plotshape(not na(pivotLow), "Pivot Low", shape.diamond, location.belowbar, color.blue, size=size.tiny)
+
+// ── Alerts (wire these to OpenAlgo webhook) ─────────────────
+// In TradingView alert message, use this JSON format:
+// {"symbol": "NHPC", "action": "BUY"}
+//
+// For BOTH mode with position sizing:
+// {"symbol": "NHPC", "action": "BUY", "position_size": "1"}
+// {"symbol": "NHPC", "action": "SELL", "position_size": "0"}
+
+alertcondition(buySignal, title="Pivot Bounce BUY", message='{"symbol": "{{ticker}}", "action": "BUY"}')
+
+// Exit alert: price hits target or stop loss
+sellSignal = (not na(target) and close >= target) or (not na(sl) and close <= sl)
+alertcondition(sellSignal, title="Pivot Bounce SELL", message='{"symbol": "{{ticker}}", "action": "SELL"}')
